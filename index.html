@@ -121,11 +121,13 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 .search{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:14px;padding:0 6px 0 14px}
 .search input{flex:1;min-width:0;height:46px;border:0;background:transparent;font-size:16px;outline:0}
 .search .x{width:34px;height:34px;border-radius:10px;background:transparent;color:var(--muted);font-size:18px}
-.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.chip{min-height:36px;padding:0 12px;border-radius:12px;background:var(--fill);font-weight:600;font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.filters{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{min-height:36px;padding:0 clamp(4px,1.5vw,12px);border-radius:12px;background:var(--fill);font-weight:600;font-size:clamp(11px,3.15vw,14px);color:var(--muted);display:inline-flex;align-items:center;gap:clamp(3px,.9vw,6px);white-space:nowrap;flex:none}
+.chip .dot{width:7px;height:7px}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-.chip .n{font-family:var(--mono);font-size:13px;opacity:.8}
-.sort{margin-left:auto;height:36px;border:0;border-radius:12px;background:var(--fill);padding:0 10px;font-size:14px;font-weight:500}
+.chip .n{font-family:var(--mono);font-size:.93em;opacity:.8}
+.sort{margin-left:auto;flex:none;height:36px;border:0;border-radius:12px;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12' viewBox='0 0 8 12'%3E%3Cpath d='M1 4.5 4 1.5 7 4.5M1 7.5 4 10.5 7 7.5' fill='none' stroke='%23888' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 5px center;-webkit-appearance:none;appearance:none;padding:0 17px 0 clamp(5px,1.5vw,10px);font-size:clamp(11px,3.15vw,14px);font-weight:600;color:var(--muted)}
 .list{display:grid;grid-template-columns:1fr;gap:10px}
 @media (min-width:700px){.list{grid-template-columns:1fr 1fr}}
 .item{padding:14px 14px 12px 18px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
@@ -153,13 +155,13 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 <section id="view-list" aria-labelledby="tab-list">
   <div style="display:flex;flex-direction:column;gap:12px">
     <div class="card tools">
-      <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="재고명 검색" autocomplete="off" aria-label="재고명 검색"><button class="x" id="qClear" type="button" aria-label="검색어 지우기" hidden>×</button></label>
+      <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="재고명·상품명 검색" autocomplete="off" aria-label="재고명 검색"><button class="x" id="qClear" type="button" aria-label="검색어 지우기" hidden>×</button></label>
       <div class="filters">
         <button class="chip" data-f="all" aria-pressed="true">전체 <span class="n" id="cAll">0</span></button>
         <button class="chip" data-f="ok" aria-pressed="false"><i class="dot ok"></i>정상 <span class="n" id="cOk">0</span></button>
         <button class="chip" data-f="low" aria-pressed="false"><i class="dot low"></i>부족 <span class="n" id="cLow">0</span></button>
         <button class="chip" data-f="out" aria-pressed="false"><i class="dot out"></i>소진 <span class="n" id="cOut">0</span></button>
-        <select class="sort" id="sort" aria-label="정렬"><option value="status">상태순</option><option value="name">이름순</option><option value="date">최근 구매순</option></select>
+        <select class="sort" id="sort" aria-label="정렬"><option value="status">상태순</option><option value="name">이름순</option><option value="date">구매순</option></select>
       </div>
     </div>
     <div class="list" id="list"></div>
@@ -190,13 +192,16 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 .acts .primary{flex:1}
 .log{font-size:13px;color:var(--muted);background:var(--fill);border-radius:14px;padding:10px 14px}
 .log b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
-.log div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.log div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 10px;padding:3px 0}
+.log div span:first-child{overflow-wrap:anywhere}
+.log div em{font-style:normal;font-family:var(--sans);color:var(--ink);font-weight:500}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--on-accent);padding:10px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:30;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
 </style>
 <div class="back" id="back" hidden>
   <form class="sheet" id="form" novalidate autocomplete="off">
     <h2><span id="fTitle">재고 등록</span><button type="button" id="fClose" aria-label="닫기">×</button></h2>
     <div class="fld"><label for="fName">재고명</label><input id="fName" type="text" maxlength="40" placeholder="예: 두루마리 휴지"></div>
+    <div class="fld"><label for="fProd" id="fProdLab">구매 상품명 (선택)</label><input id="fProd" type="text" maxlength="40" placeholder="예: 코디 3겹 30롤"></div>
     <div class="two">
       <div class="fld"><label for="fDate">구매일</label><input id="fDate" type="date"></div>
       <div class="fld"><label for="fQty" id="fQtyLab">수량</label><input id="fQty" type="text" inputmode="decimal" placeholder="0"></div>
@@ -206,8 +211,11 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
       <div class="fld"><label for="fTotal" id="fTotalLab">총금액 (원)</label><input id="fTotal" type="text" inputmode="decimal" placeholder="0"></div>
     </div>
     <div class="hint" id="fCalc" style="font-size:12.5px;color:var(--muted)"></div>
-    <div class="fld"><label for="fMin">최소 보유 수량</label><input id="fMin" type="text" inputmode="decimal" placeholder="1"></div>
-    <div class="hint" id="fHint" style="font-size:12.5px;color:var(--muted)">수량이 최소 보유 수량 이하가 되면 부족, 0개가 되면 소진으로 바뀝니다.</div>
+    <div class="two" id="fRow3">
+      <div class="fld" id="fCurFld"><label for="fCur">현재 수량</label><input id="fCur" type="text" inputmode="decimal" placeholder="0"></div>
+      <div class="fld"><label for="fMin">최소 보유 수량</label><input id="fMin" type="text" inputmode="decimal" placeholder="1"></div>
+    </div>
+    <div class="hint" id="fHint" style="font-size:12.5px;color:var(--muted)">현재 수량이 최소 보유 수량 이하가 되면 부족, 0개가 되면 소진으로 바뀝니다.</div>
     <div class="fld"><label for="fNote">비고</label><textarea id="fNote" maxlength="200" placeholder="보관 위치, 구매처, 브랜드 등"></textarea></div>
     <div class="log" id="fLog" hidden></div>
     <p class="err" id="fErr" role="alert" hidden></p>
@@ -336,6 +344,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     function mi(k,v,num){var s=el("span",null,k+" ");var b=el("b",num?"num":null,v);s.appendChild(b);m.appendChild(s);}
     mi("구매일",it.date||"-",true);
     mi("개당",it.price?group(it.price)+"원":"-",true);
+    var ll=lastLog(it);if(ll&&ll.n)mi("최근 상품",ll.n,false);
     if(bought(it))mi("총금액",group(bought(it))+"원",true);
     mi("최소",it.min+"개",true);
     if(st==="out"&&it.outAt)mi("소진일",it.outAt,true);
@@ -360,7 +369,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     $("cAll").textContent=c.all;$("cOk").textContent=c.ok;$("cLow").textContent=c.low;$("cOut").textContent=c.out;
     Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-f")===filter));});
     var qq=query.trim().toLowerCase();
-    var rows=items.filter(function(it){return(filter==="all"||status(it)===filter)&&(!qq||it.name.toLowerCase().indexOf(qq)>=0);});
+    var rows=items.filter(function(it){return(filter==="all"||status(it)===filter)&&(!qq||it.name.toLowerCase().indexOf(qq)>=0||(it.log||[]).some(function(l){return(l.n||"").toLowerCase().indexOf(qq)>=0;}));});
     rows.sort(function(a,b){
       if(sortBy==="name")return a.name.localeCompare(b.name,"ko");
       if(sortBy==="date")return(b.date||"").localeCompare(a.date||"")||a.name.localeCompare(b.name,"ko");
@@ -390,41 +399,48 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
   }
 
   /* ---------- 등록 / 수정 / 재구매 ---------- */
+  function lastLog(it){var lg=it&&it.log||[];return lg.length?lg[lg.length-1]:null;}
   function openForm(m,it){
     mode=m;editing=it||null;
-    $("fErr").hidden=true;$("fDel").hidden=m!=="edit";resetDel();
-    $("fTitle").textContent=m==="new"?"재고 등록":m==="edit"?"재고 수정":"재구매 · "+it.name;
-    $("fQtyLab").textContent=m==="restock"?"구매 수량 (현재 "+it.qty+"개에 더함)":"수량";
+    var last=lastLog(it),isEdit=m==="edit";
+    $("fErr").hidden=true;$("fDel").hidden=!isEdit;resetDel();
+    $("fTitle").textContent=m==="new"?"재고 등록":isEdit?"재고 수정":"재구매 · "+it.name;
     $("fName").value=it?it.name:"";
-    $("fDate").value=m==="edit"?(it.date||""):today();
+    $("fProdLab").textContent=isEdit?"최근 구매 상품명 (선택)":"구매 상품명 (선택)";
+    $("fProd").value=isEdit&&last?(last.n||""):"";
+    $("fDate").value=isEdit?(it.date||""):today();
     $("fPrice").value=it&&it.price?group(it.price):"";
-    $("fQty").value=m==="edit"?String(it.qty):"";
+    $("fQtyLab").textContent=m==="restock"?"구매 수량 (현재 "+it.qty+"개에 더함)":isEdit?"최근 구매 수량":"구매 수량";
+    $("fQty").value=isEdit&&last?String(last.q):"";
+    $("fCurFld").hidden=!isEdit;$("fRow3").style.gridTemplateColumns=isEdit?"":"1fr";
+    $("fCur").value=isEdit?String(it.qty):"";
     $("fMin").value=it?String(it.min):"1";
     $("fNote").value=it?(it.note||""):"";
     var lg=$("fLog");lg.textContent="";lg.hidden=true;
     if(it&&it.log&&it.log.length){
       lg.hidden=false;lg.appendChild(el("b",null,"구매 이력"));
-      it.log.slice(-5).reverse().forEach(function(x){var d=el("div");d.appendChild(el("span","num",x.d||"-"));d.appendChild(el("span","num",x.q+"개"+(x.p?" · 개당 "+group(x.p)+"원":"")));lg.appendChild(d);});
+      it.log.slice(-8).reverse().forEach(function(x){
+        var d=el("div"),l=el("span","num",x.d||"-");
+        if(x.n){l.appendChild(document.createTextNode(" "));l.appendChild(el("em",null,x.n));}
+        d.appendChild(l);d.appendChild(el("span","num",x.q+"개"+(x.p?" · 개당 "+group(x.p)+"원":"")));lg.appendChild(d);
+      });
     }
-    $("fTotalLab").textContent=m==="restock"?"이번 구매 총금액 (원)":m==="edit"?"최근 구매 총금액 (원)":"총금액 (원)";
-    $("fQtyLab").textContent=m==="restock"?"구매 수량 (현재 "+it.qty+"개에 더함)":m==="edit"?"현재 수량":"수량";
+    $("fTotalLab").textContent=m==="restock"?"이번 구매 총금액 (원)":isEdit?"최근 구매 총금액 (원)":"총금액 (원)";
     $("fTotal").value="";lastMoney="price";calc();
     $("back").hidden=false;
-    setTimeout(function(){(m==="restock"?$("fQty"):$("fName")).focus();},30);
+    setTimeout(function(){(m==="restock"?$("fProd"):$("fName")).focus();},30);
   }
   var lastMoney="price";
   function calc(src){
     var ps=decOrEmpty($("fPrice").value),qs=decOrEmpty($("fQty").value),ts=digits($("fTotal").value),q=parseFloat(qs)||0,msg="";
-    var isEdit=mode==="edit";
-    if(isEdit){var lg=editing&&editing.log||[];q=lg.length?lg[lg.length-1].q:0;qs=q?String(q):"";$("fTotal").disabled=!q;}else $("fTotal").disabled=false;
     if(src==="price"||src==="total")lastMoney=src;
-    var def=isEdit?(q?"개당 가격과 총금액은 최근 구매("+q+"개) 기준입니다. 수량은 현재 재고이며, 바꿔도 금액은 변하지 않습니다.":"구매 이력이 없는 품목입니다. 구매는 재구매로 입력하세요."):"개당 가격을 모르면 총금액과 수량을 넣으세요. 개당 가격이 자동으로 계산됩니다.";
+    var def=mode==="edit"?"구매 수량·개당 가격·총금액은 최근 구매 기록입니다. 현재 수량은 실제 재고이며 금액과 무관합니다.":"개당 가격을 모르면 총금액과 구매 수량을 넣으세요. 개당 가격이 자동으로 계산됩니다.";
     if((src==="total"&&ts==="")||(src==="price"&&ps==="")||(lastMoney==="total"&&ts==="")){$("fCalc").textContent=def;return;}
     if(lastMoney==="total"){
       if(q>0){
         var u=r2(Number(ts)/q);$("fPrice").value=u?group(u):"0";
-        msg=Math.round(u*q)===Number(ts)?(isEdit?"총금액 ÷ 최근 구매 수량("+q+"개)으로":"총금액 ÷ 수량으로")+" 개당 가격을 계산했습니다.":"개당 가격은 소수 둘째 자리까지 반올림했습니다 ("+group(u)+"원 × "+q+"개 = "+group(Math.round(u*q))+"원).";
-      }else msg="수량을 입력하면 개당 가격이 계산됩니다.";
+        msg=Math.round(u*q)===Number(ts)?"총금액 ÷ 구매 수량으로 개당 가격을 계산했습니다.":"개당 가격은 소수 둘째 자리까지 반올림했습니다 ("+group(u)+"원 × "+q+"개 = "+group(Math.round(u*q))+"원).";
+      }else msg="구매 수량을 입력하면 개당 가격이 계산됩니다.";
     }else{
       $("fTotal").value=ps!==""&&qs!==""?group(Math.round(parseFloat(ps)*q)):"";
       msg=def;
@@ -436,25 +452,28 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 
   function submit(ev){
     ev.preventDefault();
-    var name=$("fName").value.trim(),date=$("fDate").value,price=parseFloat(decOrEmpty($("fPrice").value))||0;
-    var qs=decOrEmpty($("fQty").value),ms=decOrEmpty($("fMin").value),note=$("fNote").value.trim();
+    var name=$("fName").value.trim(),prod=$("fProd").value.trim(),date=$("fDate").value,price=parseFloat(decOrEmpty($("fPrice").value))||0;
+    var qs=decOrEmpty($("fQty").value),cs=decOrEmpty($("fCur").value),ms=decOrEmpty($("fMin").value),note=$("fNote").value.trim();
     if(!name)return fail("재고명을 입력하세요.",$("fName"));
     if(items.some(function(i){return i!==editing&&i.name===name;}))return fail("같은 이름의 재고가 이미 있습니다. 목록에서 수정하거나 재구매를 누르세요.",$("fName"));
-    if(qs==="")return fail(mode==="restock"?"구매 수량을 입력하세요.":"수량을 입력하세요. 없으면 0을 넣으세요.",$("fQty"));
-    var qty=Number(qs),min=ms===""?1:Number(ms);
-    if(mode==="restock"&&qty<=0)return fail("구매 수량은 1개 이상이어야 합니다.",$("fQty"));
+    var qty=qs===""?0:Number(qs),min=ms===""?1:Number(ms);
     if(mode==="new"){
+      if(qs==="")return fail("구매 수량을 입력하세요. 없으면 0을 넣으세요.",$("fQty"));
       var it={id:uid(),name:name,date:date,price:price,qty:0,min:min,note:note,outAt:"",log:[]};
       setQty(it,qty);if(qty===0)it.outAt=today();
-      if(qty>0)it.log.push({d:date,q:qty,p:price});
+      if(qty>0)it.log.push({d:date,q:qty,p:price,n:prod});
       items.push(it);toast("등록했습니다");
     }else if(mode==="edit"){
-      var lg=editing.log||[],last=lg[lg.length-1];
-      if(last){last.d=date;last.p=price;}
-      editing.name=name;editing.date=date;editing.price=price;editing.min=min;editing.note=note;setQty(editing,qty);toast("수정했습니다");
+      var last=lastLog(editing);
+      if(cs==="")return fail("현재 수량을 입력하세요. 없으면 0을 넣으세요.",$("fCur"));
+      if(last&&qty<=0)return fail("최근 구매 수량은 0보다 커야 합니다.",$("fQty"));
+      if(last){last.d=date;last.p=price;last.q=qty;last.n=prod;}
+      else if(qty>0)(editing.log=editing.log||[]).push({d:date,q:qty,p:price,n:prod});
+      editing.name=name;editing.date=date;editing.price=price;editing.min=min;editing.note=note;setQty(editing,Number(cs));toast("수정했습니다");
     }else{
+      if(qty<=0)return fail("구매 수량을 입력하세요.",$("fQty"));
       editing.name=name;editing.date=date;editing.price=price;editing.min=min;editing.note=note;
-      setQty(editing,editing.qty+qty);(editing.log=editing.log||[]).push({d:date,q:qty,p:price});
+      setQty(editing,editing.qty+qty);(editing.log=editing.log||[]).push({d:date,q:qty,p:price,n:prod});
       toast(name+" "+qty+"개 추가");
     }
     closeForm();commit();
@@ -493,7 +512,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
       var name=String(x.name==null?"":x.name).trim().slice(0,40);
       if(!name||seen[name])return;seen[name]=1;
       var it={id:uid(),name:name,date:dd(x.date),price:nn(x.price),qty:nn(x.qty),min:x.min==null?1:nn(x.min),note:String(x.note||"").slice(0,200),outAt:dd(x.outAt),log:[]};
-      if(Array.isArray(x.log))it.log=x.log.slice(-50).map(function(l){return{d:dd(l&&l.d),q:nn(l&&l.q),p:nn(l&&l.p)};});
+      if(Array.isArray(x.log))it.log=x.log.slice(-50).map(function(l){return{d:dd(l&&l.d),q:nn(l&&l.q),p:nn(l&&l.p),n:String(l&&l.n||"").slice(0,40)};});
       if(it.qty>0)it.outAt="";
       out.push(it);
     });
@@ -572,7 +591,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
   $("back").addEventListener("mousedown",function(e){if(e.target===this)closeForm();});
   document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(!$("back").hidden)closeForm();else if(!$("bk").hidden)closeBackup();});
   function numField(node,comma,kind){node.addEventListener("input",function(e){if(e.isComposing)return;var d=(kind==="total"?digits(node.value):dec(node.value)).replace(/^0+(?=\d)/,"");requestAnimationFrame(function(){node.value=comma&&d?groupTyping(d):d;calc(kind);});});}
-  numField($("fPrice"),true,"price");numField($("fTotal"),true,"total");numField($("fQty"),false,"qty");numField($("fMin"),false,"min");
+  numField($("fPrice"),true,"price");numField($("fTotal"),true,"total");numField($("fQty"),false,"qty");numField($("fMin"),false,"min");numField($("fCur"),false,"cur");
   $("themeBtn").onclick=function(){
     var r=document.documentElement,cur=r.getAttribute("data-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
     var next=cur==="dark"?"light":"dark";r.setAttribute("data-theme",next);try{localStorage.setItem(K_THEME,next);}catch(e){}
