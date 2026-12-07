@@ -151,6 +151,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 .foot .sp{flex:1}
 .blank{padding:34px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;grid-column:1/-1}
 .blank p{margin:0;color:var(--muted)}
+.ver{margin:6px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));min-height:52px;padding:0 26px;border-radius:26px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:16px;box-shadow:0 12px 28px -10px rgba(0,0,0,.45);z-index:5}
 </style>
 <section id="view-list" aria-labelledby="tab-list">
@@ -168,6 +169,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     <div class="list" id="list"></div>
   </div>
 </section>
+<p class="ver">집안 재고관리 <span class="num" data-ver>v15</span> · 2026-12-07</p>
 <button class="fab" id="addBtn" type="button">＋ 재고 등록</button>
 </div>
 
@@ -195,6 +197,9 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 .log b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
 .log div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 10px;padding:3px 0}
 .log div span:first-child{overflow-wrap:anywhere}
+.log div strong{color:var(--ink);font-weight:600;margin-left:auto}
+.log small{display:block;text-align:right;font-size:12px;margin:-1px 0 5px}
+.log small:last-child{margin-bottom:0}
 .log div em{font-style:normal;font-family:var(--sans);color:var(--ink);font-weight:500}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--on-accent);padding:10px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:30;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
 </style>
@@ -238,7 +243,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 </style>
 <div class="back" id="bk" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
-    <h2><span id="bkTitle">백업 · 복원</span><button type="button" id="bkClose" aria-label="닫기">×</button></h2>
+    <h2><span id="bkTitle">백업 · 복원 <small class="num" style="font-size:12px;font-weight:500;color:var(--muted)" data-ver>v15</small></span><button type="button" id="bkClose" aria-label="닫기">×</button></h2>
     <div class="bkbox">
       <b>백업</b>
       <p id="bkInfo"></p>
@@ -423,7 +428,9 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
       it.log.slice(-8).reverse().forEach(function(x){
         var d=el("div"),l=el("span","num",x.d||"-");
         if(x.n){l.appendChild(document.createTextNode(" "));l.appendChild(el("em",null,x.n));}
-        d.appendChild(l);d.appendChild(el("span","num",x.q+"개"+(x.p?" · 개당 "+group(x.p)+"원":"")));lg.appendChild(d);
+        d.appendChild(l);
+        var amt=Math.round((x.q||0)*(x.p||0));d.appendChild(el("strong","num",amt?group(amt)+"원":x.q+"개"));lg.appendChild(d);
+        if(amt)lg.appendChild(el("small","num",x.q+"개 × 개당 "+group(x.p)+"원"));
       });
     }
     $("fTotalLab").textContent=m==="restock"?"이번 구매 총금액 (원)":isEdit?"최근 구매 총금액 (원)":"총금액 (원)";
