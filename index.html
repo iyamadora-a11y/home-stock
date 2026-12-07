@@ -169,7 +169,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     <div class="list" id="list"></div>
   </div>
 </section>
-<p class="ver">집안 재고관리 <span class="num" data-ver>v15</span> · 2026-12-07</p>
+<p class="ver">집안 재고관리 <span class="num" data-ver>v16</span> · 2026-12-07</p>
 <button class="fab" id="addBtn" type="button">＋ 재고 등록</button>
 </div>
 
@@ -243,7 +243,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 </style>
 <div class="back" id="bk" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
-    <h2><span id="bkTitle">백업 · 복원 <small class="num" style="font-size:12px;font-weight:500;color:var(--muted)" data-ver>v15</small></span><button type="button" id="bkClose" aria-label="닫기">×</button></h2>
+    <h2><span id="bkTitle">백업 · 복원 <small class="num" style="font-size:12px;font-weight:500;color:var(--muted)" data-ver>v16</small></span><button type="button" id="bkClose" aria-label="닫기">×</button></h2>
     <div class="bkbox">
       <b>백업</b>
       <p id="bkInfo"></p>
@@ -348,12 +348,10 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     var h=el("div","head");h.appendChild(el("div","name",it.name));h.appendChild(el("span","pill "+st,LABEL[st]));c.appendChild(h);
     var m=el("div","meta");
     function mi(k,v,num){var s=el("span",null,k+" ");var b=el("b",num?"num":null,v);s.appendChild(b);m.appendChild(s);}
-    mi("구매일",it.date||"-",true);
-    mi("개당",it.price?group(it.price)+"원":"-",true);
-    var ll=lastLog(it);if(ll&&ll.n)mi("최근 상품",ll.n,false);
-    if(bought(it))mi("총금액",group(bought(it))+"원",true);
-    mi("최소",it.min+"개",true);
-    if(st==="out"&&it.outAt)mi("소진일",it.outAt,true);
+    var ll=lastLog(it),amt=ll?Math.round((ll.q||0)*(ll.p||0)):0;
+    mi("구매일",(ll&&ll.d)||it.date||"-",true);
+    mi("구매 수량",ll?ll.q+"개":"-",true);
+    mi("총금액",amt?group(amt)+"원":"-",true);
     c.appendChild(m);
     if(it.note)c.appendChild(el("p","note",it.note));
     var f=el("div","foot"),sp=el("div","stepper");
