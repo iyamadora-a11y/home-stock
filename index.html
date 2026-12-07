@@ -259,7 +259,11 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
   function $(id){return document.getElementById(id);}
   function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
   function digits(s){return String(s==null?"":s).replace(/[^\d]/g,"");}
-  function group(n){return Number(n||0).toLocaleString("ko-KR");}
+  function dec(s){s=String(s==null?"":s).replace(/[^\d.]/g,"");var i=s.indexOf(".");if(i<0)return s;return s.slice(0,i)+"."+s.slice(i+1).replace(/\./g,"").slice(0,2);}
+  function decOrEmpty(s){s=dec(s);return /\d/.test(s)?s:"";}
+  function r2(v){return Math.round(v*100)/100;}
+  function group(n){return Number(n||0).toLocaleString("ko-KR",{maximumFractionDigits:2});}
+  function groupTyping(d){var i=d.indexOf("."),a=i<0?d:d.slice(0,i);return(a?Number(a).toLocaleString("ko-KR"):"0")+(i<0?"":d.slice(i));}
   function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
   function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
   function status(it){return it.qty<=0?"out":(it.qty<=it.min?"low":"ok");}
@@ -272,14 +276,14 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 
   function commit(){save(K_ITEMS,items);render();}
   function setQty(it,q){
-    q=Math.max(0,q);
+    q=r2(Math.max(0,q));
     if(q===0&&it.qty>0)it.outAt=today();
     if(q>0)it.outAt="";
     it.qty=q;
   }
 
   /* ---------- 화면 그리기 ---------- */
-  function bought(it){return(it.log||[]).reduce(function(a,l){return a+(l.q||0)*(l.p||0);},0);}
+  function bought(it){return(it.log||[]).reduce(function(a,l){return a+Math.round((l.q||0)*(l.p||0));},0);}
   function counts(){var c={all:items.length,ok:0,low:0,out:0,sum:0};items.forEach(function(it){c[status(it)]++;c.sum+=bought(it);});return c;}
 
   function alertRow(it,sub){
@@ -295,7 +299,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 
   function renderMonths(){
     var m={},none=0,box=$("months");box.textContent="";
-    items.forEach(function(it){(it.log||[]).forEach(function(l){var a=(l.q||0)*(l.p||0);if(l.d)m[l.d.slice(0,7)]=(m[l.d.slice(0,7)]||0)+a;else none+=a;});});
+    items.forEach(function(it){(it.log||[]).forEach(function(l){var a=Math.round((l.q||0)*(l.p||0));if(l.d)m[l.d.slice(0,7)]=(m[l.d.slice(0,7)]||0)+a;else none+=a;});});
     var cur=today().slice(0,7);if(!(cur in m))m[cur]=0;
     var keys=Object.keys(m).sort().reverse().slice(0,12),max=none;
     keys.forEach(function(k){if(m[k]>max)max=m[k];});
@@ -410,7 +414,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
   }
   var lastMoney="price";
   function calc(src){
-    var ps=digits($("fPrice").value),qs=digits($("fQty").value),ts=digits($("fTotal").value),q=Number(qs||0),msg="";
+    var ps=decOrEmpty($("fPrice").value),qs=decOrEmpty($("fQty").value),ts=digits($("fTotal").value),q=parseFloat(qs)||0,msg="";
     var isEdit=mode==="edit";
     if(isEdit){var lg=editing&&editing.log||[];q=lg.length?lg[lg.length-1].q:0;qs=q?String(q):"";$("fTotal").disabled=!q;}else $("fTotal").disabled=false;
     if(src==="price"||src==="total")lastMoney=src;
@@ -418,11 +422,11 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     if((src==="total"&&ts==="")||(src==="price"&&ps==="")||(lastMoney==="total"&&ts==="")){$("fCalc").textContent=def;return;}
     if(lastMoney==="total"){
       if(q>0){
-        var u=Math.round(Number(ts)/q);$("fPrice").value=u?group(u):"0";
-        msg=u*q===Number(ts)?(isEdit?"총금액 ÷ 최근 구매 수량("+q+"개)으로":"총금액 ÷ 수량으로")+" 개당 가격을 계산했습니다.":"개당 가격은 원 단위로 반올림했습니다 ("+group(u)+"원 × "+q+"개 = "+group(u*q)+"원).";
+        var u=r2(Number(ts)/q);$("fPrice").value=u?group(u):"0";
+        msg=Math.round(u*q)===Number(ts)?(isEdit?"총금액 ÷ 최근 구매 수량("+q+"개)으로":"총금액 ÷ 수량으로")+" 개당 가격을 계산했습니다.":"개당 가격은 소수 둘째 자리까지 반올림했습니다 ("+group(u)+"원 × "+q+"개 = "+group(Math.round(u*q))+"원).";
       }else msg="수량을 입력하면 개당 가격이 계산됩니다.";
     }else{
-      $("fTotal").value=ps!==""&&qs!==""?group(Number(ps)*q):"";
+      $("fTotal").value=ps!==""&&qs!==""?group(Math.round(parseFloat(ps)*q)):"";
       msg=def;
     }
     $("fCalc").textContent=msg;
@@ -432,8 +436,8 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 
   function submit(ev){
     ev.preventDefault();
-    var name=$("fName").value.trim(),date=$("fDate").value,price=Number(digits($("fPrice").value)||0);
-    var qs=digits($("fQty").value),ms=digits($("fMin").value),note=$("fNote").value.trim();
+    var name=$("fName").value.trim(),date=$("fDate").value,price=parseFloat(decOrEmpty($("fPrice").value))||0;
+    var qs=decOrEmpty($("fQty").value),ms=decOrEmpty($("fMin").value),note=$("fNote").value.trim();
     if(!name)return fail("재고명을 입력하세요.",$("fName"));
     if(items.some(function(i){return i!==editing&&i.name===name;}))return fail("같은 이름의 재고가 이미 있습니다. 목록에서 수정하거나 재구매를 누르세요.",$("fName"));
     if(qs==="")return fail(mode==="restock"?"구매 수량을 입력하세요.":"수량을 입력하세요. 없으면 0을 넣으세요.",$("fQty"));
@@ -478,7 +482,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
   var dl=null;
   try{if(window.claude&&window.claude.use)window.claude.use("downloads").then(function(d){dl=d;},function(){});}catch(e){}
   function backupText(){return JSON.stringify({app:"home-stock",version:1,exportedAt:new Date().toISOString(),items:items},null,1);}
-  function nn(v){v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0;}
+  function nn(v){v=r2(Number(v));return isFinite(v)&&v>0?v:0;}
   function dd(v){return /^\d{4}-\d{2}-\d{2}$/.test(v||"")?v:"";}
   function parseBackup(text){
     var o=JSON.parse(text),arr=Array.isArray(o)?o:(o&&o.items);
@@ -567,7 +571,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
   $("fClose").onclick=closeForm;$("fDel").onclick=del;
   $("back").addEventListener("mousedown",function(e){if(e.target===this)closeForm();});
   document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(!$("back").hidden)closeForm();else if(!$("bk").hidden)closeBackup();});
-  function numField(node,comma,kind){node.addEventListener("input",function(e){if(e.isComposing)return;var d=digits(node.value).replace(/^0+(?=\d)/,"");requestAnimationFrame(function(){node.value=comma&&d?group(d):d;calc(kind);});});}
+  function numField(node,comma,kind){node.addEventListener("input",function(e){if(e.isComposing)return;var d=(kind==="total"?digits(node.value):dec(node.value)).replace(/^0+(?=\d)/,"");requestAnimationFrame(function(){node.value=comma&&d?groupTyping(d):d;calc(kind);});});}
   numField($("fPrice"),true,"price");numField($("fTotal"),true,"total");numField($("fQty"),false,"qty");numField($("fMin"),false,"min");
   $("themeBtn").onclick=function(){
     var r=document.documentElement,cur=r.getAttribute("data-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
