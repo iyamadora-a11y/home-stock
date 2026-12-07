@@ -351,11 +351,11 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     c.appendChild(m);
     if(it.note)c.appendChild(el("p","note",it.note));
     var f=el("div","foot"),sp=el("div","stepper");
-    var minus=el("button",null,"−");minus.type="button";minus.setAttribute("aria-label",it.name+" 1개 사용");minus.disabled=it.qty<=0;
-    minus.onclick=function(){setQty(it,it.qty-1);commit();if(it.qty===0)toast(it.name+" 소진됨");else if(status(it)==="low")toast(it.name+" 부족 ("+it.qty+"개 남음)");};
+    var minus=el("button",null,"−");minus.type="button";minus.setAttribute("aria-label",it.name+" 0.5개 사용");minus.disabled=it.qty<=0;
+    minus.onclick=function(){setQty(it,it.qty-0.5);commit();if(it.qty===0)toast(it.name+" 소진됨");else if(status(it)==="low")toast(it.name+" 부족 ("+it.qty+"개 남음)");};
     var q=el("span","q num",String(it.qty));q.appendChild(el("small",null,"개"));
-    var plus=el("button",null,"+");plus.type="button";plus.setAttribute("aria-label",it.name+" 1개 추가");
-    plus.onclick=function(){setQty(it,it.qty+1);commit();};
+    var plus=el("button",null,"+");plus.type="button";plus.setAttribute("aria-label",it.name+" 0.5개 추가");
+    plus.onclick=function(){setQty(it,it.qty+0.5);commit();};
     sp.appendChild(minus);sp.appendChild(q);sp.appendChild(plus);f.appendChild(sp);
     f.appendChild(el("span","sp"));
     var rb=el("button","btn sm"+(st!=="ok"?" primary":""),"재구매");rb.type="button";rb.onclick=function(){openForm("restock",it);};f.appendChild(rb);
