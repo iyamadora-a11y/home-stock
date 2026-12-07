@@ -169,7 +169,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     <div class="list" id="list"></div>
   </div>
 </section>
-<p class="ver">집안 재고관리 <span class="num" data-ver>v16</span> · 2026-12-07</p>
+<p class="ver">집안 재고관리 <span class="num" data-ver>v17</span> · 2026-12-07</p>
 <button class="fab" id="addBtn" type="button">＋ 재고 등록</button>
 </div>
 
@@ -206,8 +206,8 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 <div class="back" id="back" hidden>
   <form class="sheet" id="form" novalidate autocomplete="off">
     <h2><span id="fTitle">재고 등록</span><button type="button" id="fClose" aria-label="닫기">×</button></h2>
-    <div class="fld"><label for="fName">재고명</label><input id="fName" type="text" maxlength="40" placeholder="예: 두루마리 휴지"></div>
-    <div class="fld"><label for="fProd" id="fProdLab">구매 상품명 (선택)</label><input id="fProd" type="text" maxlength="40" placeholder="예: 코디 3겹 30롤"></div>
+    <div class="fld"><label for="fName">재고명</label><input id="fName" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="예: 두루마리 휴지"></div>
+    <div class="fld"><label for="fProd" id="fProdLab">구매 상품명 (선택)</label><input id="fProd" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="예: 코디 3겹 30롤"></div>
     <div class="two">
       <div class="fld"><label for="fDate">구매일</label><input id="fDate" type="date"></div>
       <div class="fld"><label for="fQty" id="fQtyLab">수량</label><input id="fQty" type="text" inputmode="decimal" placeholder="0"></div>
@@ -222,7 +222,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
       <div class="fld"><label for="fMin">최소 보유 수량</label><input id="fMin" type="text" inputmode="decimal" placeholder="1"></div>
     </div>
     <div class="hint" id="fHint" style="font-size:12.5px;color:var(--muted)">현재 수량이 최소 보유 수량 이하가 되면 부족, 0개가 되면 소진으로 바뀝니다.</div>
-    <div class="fld"><label for="fNote">비고</label><textarea id="fNote" maxlength="200" placeholder="보관 위치, 구매처, 브랜드 등"></textarea></div>
+    <div class="fld"><label for="fNote">비고</label><textarea id="fNote" autocorrect="off" spellcheck="false" placeholder="보관 위치, 구매처, 브랜드 등"></textarea></div>
     <div class="log" id="fLog" hidden></div>
     <p class="err" id="fErr" role="alert" hidden></p>
     <div class="acts">
@@ -243,7 +243,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 </style>
 <div class="back" id="bk" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
-    <h2><span id="bkTitle">백업 · 복원 <small class="num" style="font-size:12px;font-weight:500;color:var(--muted)" data-ver>v16</small></span><button type="button" id="bkClose" aria-label="닫기">×</button></h2>
+    <h2><span id="bkTitle">백업 · 복원 <small class="num" style="font-size:12px;font-weight:500;color:var(--muted)" data-ver>v17</small></span><button type="button" id="bkClose" aria-label="닫기">×</button></h2>
     <div class="bkbox">
       <b>백업</b>
       <p id="bkInfo"></p>
@@ -403,6 +403,25 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
   }
 
   /* ---------- 등록 / 수정 / 재구매 ---------- */
+  /* 글자 입력칸 보호: 아이폰 한글 입력 중 다른 칸을 누를 때 내용이 통째로 사라지면 직전 내용으로 되돌린다.
+     사용자가 직접 지운 경우(칸을 떠나기 한참 전에 비운 경우)는 그대로 둔다. */
+  var guards=[];
+  function guardText(node){
+    var last="",prev="",emptiedAt=0,blurAt=0;
+    function restore(v){node.value=v;last=v;prev="";}
+    function check(){
+      if(node.value!=="")return;
+      if(last!=="")restore(last);
+      else if(prev!==""&&Math.abs(emptiedAt-blurAt)<400)restore(prev);
+    }
+    node.addEventListener("input",function(){
+      if(node.value===""&&last!==""){prev=last;emptiedAt=Date.now();last="";if(Date.now()-blurAt<400)restore(prev);return;}
+      last=node.value;if(last!=="")prev="";
+    });
+    node.addEventListener("compositionend",function(){if(node.value!=="")last=node.value;});
+    node.addEventListener("blur",function(){blurAt=Date.now();check();setTimeout(check,80);setTimeout(check,350);});
+    guards.push(function(){last=node.value;prev="";emptiedAt=0;blurAt=0;});
+  }
   function lastLog(it){var lg=it&&it.log||[];return lg.length?lg[lg.length-1]:null;}
   function openForm(m,it){
     mode=m;editing=it||null;
@@ -433,6 +452,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     }
     $("fTotalLab").textContent=m==="restock"?"이번 구매 총금액 (원)":isEdit?"최근 구매 총금액 (원)":"총금액 (원)";
     $("fTotal").value="";lastMoney="price";calc();
+    guards.forEach(function(g){g();});
     $("back").hidden=false;
     setTimeout(function(){(m==="restock"?$("fProd"):$("fName")).focus();},30);
   }
@@ -458,8 +478,8 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 
   function submit(ev){
     ev.preventDefault();
-    var name=$("fName").value.trim(),prod=$("fProd").value.trim(),date=$("fDate").value,price=parseFloat(decOrEmpty($("fPrice").value))||0;
-    var qs=decOrEmpty($("fQty").value),cs=decOrEmpty($("fCur").value),ms=decOrEmpty($("fMin").value),note=$("fNote").value.trim();
+    var name=$("fName").value.trim().slice(0,40),prod=$("fProd").value.trim().slice(0,40),date=$("fDate").value,price=parseFloat(decOrEmpty($("fPrice").value))||0;
+    var qs=decOrEmpty($("fQty").value),cs=decOrEmpty($("fCur").value),ms=decOrEmpty($("fMin").value),note=$("fNote").value.trim().slice(0,200);
     if(!name)return fail("재고명을 입력하세요.",$("fName"));
     if(items.some(function(i){return i!==editing&&i.name===name;}))return fail("같은 이름의 재고가 이미 있습니다. 목록에서 수정하거나 재구매를 누르세요.",$("fName"));
     var qty=qs===""?0:Number(qs),min=ms===""?1:Number(ms);
@@ -592,6 +612,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
   $("qClear").onclick=function(){query="";$("q").value="";this.hidden=true;renderList(counts());$("q").focus();};
   $("sort").value=sortBy;$("sort").onchange=function(){sortBy=this.value;save(K_SORT,sortBy);render();};
   $("addBtn").onclick=function(){openForm("new");};
+  guardText($("fName"));guardText($("fProd"));guardText($("fNote"));
   $("form").addEventListener("submit",submit);
   $("fClose").onclick=closeForm;$("fDel").onclick=del;
   $("back").addEventListener("mousedown",function(e){if(e.target===this)closeForm();});
@@ -605,7 +626,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 
   /* 화면 확대 방지: 핀치, 두 손가락 터치, 더블탭 */
   ["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
-  ["touchstart","touchmove"].forEach(function(t){document.addEventListener(t,function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});});
+  ["touchstart","touchmove"].forEach(function(t){document.addEventListener(t,function(e){if(e.touches&&e.touches.length>1&&!(e.target&&e.target.closest&&e.target.closest("input,textarea,select")))e.preventDefault();},{passive:false});});
   document.addEventListener("dblclick",function(e){e.preventDefault();},{passive:false});
 
   selectTab(tab);render();
