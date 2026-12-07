@@ -1,5 +1,5 @@
 /* 집안 재고관리 서비스 워커. 파일을 바꿔 올릴 때마다 아래 버전을 올린다. */
-const CACHE_VERSION = "home-stock-v12";
+const CACHE_VERSION = "home-stock-v13";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/favicon.svg", "icons/favicon-32.png", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 
 self.addEventListener("install", (e) => {

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>집안 재고관리</title>
 <meta name="theme-color" content="#F3F1EE" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E0F12" media="(prefers-color-scheme: dark)">
@@ -22,7 +22,8 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0F12;--g1:#1A2433;--g2:#2B1F22;--g3:#19261F;--surface:rgba(32,34,38,.82);--fill:rgba(255,255,255,.075);--ink:#ECEDEF;--muted:#A0A4AC;--line:rgba(255,255,255,.09);--accent:#ECEDEF;--on-accent:#16181D;--tint:#A8C3A4;--danger:#E58D83;--ok:#8FCB9B;--ok-bg:rgba(143,203,155,.15);--low:#F2AB5C;--low-bg:rgba(242,171,92,.16);--out:#9A9EA6;--out-bg:rgba(255,255,255,.08);color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0E0F12;--g1:#1A2433;--g2:#2B1F22;--g3:#19261F;--surface:rgba(32,34,38,.82);--fill:rgba(255,255,255,.075);--ink:#ECEDEF;--muted:#A0A4AC;--line:rgba(255,255,255,.09);--accent:#ECEDEF;--on-accent:#16181D;--tint:#A8C3A4;--danger:#E58D83;--ok:#8FCB9B;--ok-bg:rgba(143,203,155,.15);--low:#F2AB5C;--low-bg:rgba(242,171,92,.16);--out:#9A9EA6;--out-bg:rgba(255,255,255,.08);color-scheme:dark}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body,input,textarea,select,button{touch-action:manipulation}
 body{margin:0;min-height:100vh;font-family:var(--sans);color:var(--ink);font-size:15px;line-height:1.45;background:radial-gradient(900px 600px at 0% 0%,var(--g1),transparent 62%),radial-gradient(800px 600px at 100% 8%,var(--g2),transparent 60%),radial-gradient(900px 700px at 50% 100%,var(--g3),transparent 62%),linear-gradient(var(--bg),var(--bg));background-attachment:fixed}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -596,6 +597,11 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     var r=document.documentElement,cur=r.getAttribute("data-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
     var next=cur==="dark"?"light":"dark";r.setAttribute("data-theme",next);try{localStorage.setItem(K_THEME,next);}catch(e){}
   };
+
+  /* 화면 확대 방지: 핀치, 두 손가락 터치, 더블탭 */
+  ["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
+  ["touchstart","touchmove"].forEach(function(t){document.addEventListener(t,function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});});
+  document.addEventListener("dblclick",function(e){e.preventDefault();},{passive:false});
 
   selectTab(tab);render();
 })();
