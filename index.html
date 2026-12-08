@@ -104,7 +104,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     <div class="card panel">
       <h2>월별 구매금액</h2>
       <div class="months" id="months"></div>
-      <p class="cap">등록·재구매한 날짜 기준, 개당 가격 × 구매 수량의 합계입니다. 최근 12개월까지 표시합니다.</p>
+      <p class="cap">등록·재구매한 날짜 기준, 단위당 가격 × 구매 수량의 합계입니다. 최근 12개월까지 표시합니다.</p>
     </div>
     <div class="card panel" id="lowPanel">
       <h2><span id="lowTitle">부족 재고</span> <span class="cnt" id="lowCnt"></span></h2>
@@ -157,7 +157,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 <section id="view-list" aria-labelledby="tab-list">
   <div style="display:flex;flex-direction:column;gap:12px">
     <div class="card tools">
-      <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="재고명·상품명 검색" autocomplete="off" aria-label="재고명 검색"><button class="x" id="qClear" type="button" aria-label="검색어 지우기" hidden>×</button></label>
+      <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="재고명·상품명·구매처 검색" autocomplete="off" aria-label="재고명 검색"><button class="x" id="qClear" type="button" aria-label="검색어 지우기" hidden>×</button></label>
       <div class="filters">
         <button class="chip" data-f="all" aria-pressed="true">전체 <span class="n" id="cAll">0</span></button>
         <button class="chip" data-f="ok" aria-pressed="false"><i class="dot ok"></i>정상 <span class="n" id="cOk">0</span></button>
@@ -169,7 +169,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     <div class="list" id="list"></div>
   </div>
 </section>
-<p class="ver">집안 재고관리 <span class="num" data-ver>v17</span> · 2026-12-07</p>
+<p class="ver">집안 재고관리 <span class="num" data-ver>v19</span> · 2026-12-08</p>
 <button class="fab" id="addBtn" type="button">＋ 재고 등록</button>
 </div>
 
@@ -185,6 +185,11 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 .fld input:focus,.fld textarea:focus{box-shadow:inset 0 0 0 2px var(--tint)}
 .fld textarea{min-height:70px;resize:vertical}
 .fld .hint{font-size:12.5px;color:var(--muted)}
+.units{display:flex;flex-wrap:wrap;gap:6px}
+.units button,.stores button{min-height:38px;padding:0 13px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:600;color:var(--muted)}
+.units button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.stores{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;font-size:12.5px;color:var(--muted);margin-top:-4px}
+.stores button{min-height:32px;padding:0 11px;font-size:13px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
 .fld{min-width:0}
 .fld input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;height:48px;line-height:28px;text-align:left}
@@ -207,22 +212,31 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
   <form class="sheet" id="form" novalidate autocomplete="off">
     <h2><span id="fTitle">재고 등록</span><button type="button" id="fClose" aria-label="닫기">×</button></h2>
     <div class="fld"><label for="fName">재고명</label><input id="fName" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="예: 두루마리 휴지"></div>
+    <div class="fld"><label id="fUnitLab">단위</label>
+      <div class="units" id="fUnits" role="group" aria-labelledby="fUnitLab"></div>
+      <input id="fUnitCustom" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="단위 직접 입력 (예: 롤, kg, 세트)" aria-label="단위 직접 입력" hidden>
+    </div>
     <div class="fld"><label for="fProd" id="fProdLab">구매 상품명 (선택)</label><input id="fProd" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="예: 코디 3겹 30롤"></div>
+    <div class="two">
+      <div class="fld"><label for="fPack">입수 메모 (선택)</label><input id="fPack" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="예: 1박스 = 30롤"></div>
+      <div class="fld"><label for="fStore" id="fStoreLab">구매처 (선택)</label><input id="fStore" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="예: 네이버"></div>
+    </div>
+    <div class="stores" id="fStores" hidden></div>
     <div class="two">
       <div class="fld"><label for="fDate">구매일</label><input id="fDate" type="date"></div>
       <div class="fld"><label for="fQty" id="fQtyLab">수량</label><input id="fQty" type="text" inputmode="decimal" placeholder="0"></div>
     </div>
     <div class="two">
-      <div class="fld"><label for="fPrice">개당 가격 (원)</label><input id="fPrice" type="text" inputmode="decimal" placeholder="0"></div>
+      <div class="fld"><label for="fPrice" id="fPriceLab">개당 가격 (원)</label><input id="fPrice" type="text" inputmode="decimal" placeholder="0"></div>
       <div class="fld"><label for="fTotal" id="fTotalLab">총금액 (원)</label><input id="fTotal" type="text" inputmode="decimal" placeholder="0"></div>
     </div>
     <div class="hint" id="fCalc" style="font-size:12.5px;color:var(--muted)"></div>
     <div class="two" id="fRow3">
-      <div class="fld" id="fCurFld"><label for="fCur">현재 수량</label><input id="fCur" type="text" inputmode="decimal" placeholder="0"></div>
-      <div class="fld"><label for="fMin">최소 보유 수량</label><input id="fMin" type="text" inputmode="decimal" placeholder="1"></div>
+      <div class="fld" id="fCurFld"><label for="fCur" id="fCurLab">현재 수량</label><input id="fCur" type="text" inputmode="decimal" placeholder="0"></div>
+      <div class="fld"><label for="fMin" id="fMinLab">최소 보유 수량</label><input id="fMin" type="text" inputmode="decimal" placeholder="1"></div>
     </div>
-    <div class="hint" id="fHint" style="font-size:12.5px;color:var(--muted)">현재 수량이 최소 보유 수량 이하가 되면 부족, 0개가 되면 소진으로 바뀝니다.</div>
-    <div class="fld"><label for="fNote">비고</label><textarea id="fNote" autocorrect="off" spellcheck="false" placeholder="보관 위치, 구매처, 브랜드 등"></textarea></div>
+    <div class="hint" id="fHint" style="font-size:12.5px;color:var(--muted)">현재 수량이 최소 보유 수량 이하가 되면 부족, 0이 되면 소진으로 바뀝니다.</div>
+    <div class="fld"><label for="fNote">비고</label><textarea id="fNote" autocorrect="off" spellcheck="false" placeholder="보관 위치 등"></textarea></div>
     <div class="log" id="fLog" hidden></div>
     <p class="err" id="fErr" role="alert" hidden></p>
     <div class="acts">
@@ -243,7 +257,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 </style>
 <div class="back" id="bk" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
-    <h2><span id="bkTitle">백업 · 복원 <small class="num" style="font-size:12px;font-weight:500;color:var(--muted)" data-ver>v17</small></span><button type="button" id="bkClose" aria-label="닫기">×</button></h2>
+    <h2><span id="bkTitle">백업 · 복원 <small class="num" style="font-size:12px;font-weight:500;color:var(--muted)" data-ver>v19</small></span><button type="button" id="bkClose" aria-label="닫기">×</button></h2>
     <div class="bkbox">
       <b>백업</b>
       <p id="bkInfo"></p>
@@ -282,6 +296,8 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
   function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
   function status(it){return it.qty<=0?"out":(it.qty<=it.min?"low":"ok");}
   var LABEL={ok:"정상",low:"부족",out:"소진"};
+  var UNITS=["개","박스","팩","병","봉"];
+  function U(it){return(it&&it.unit)||"개";}
 
   var items=load(K_ITEMS,[]);
   if(!Array.isArray(items))items=[];
@@ -338,7 +354,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     $("outCnt").textContent=out.length?out.length+"건":"";
     if(!low.length)lr.appendChild(el("p","empty",items.length?"부족한 재고가 없습니다.":"등록된 재고가 없습니다. 아래 ‘재고 등록’으로 시작하세요."));
     if(!items.length){var sb=el("button","btn","예시 6개 넣어 보기");sb.type="button";sb.style.marginTop="10px";sb.style.alignSelf="flex-start";sb.onclick=seed;lr.appendChild(sb);}
-    low.sort(function(a,b){return a.qty-b.qty;}).forEach(function(it){lr.appendChild(alertRow(it,it.qty+"개 / 최소 "+it.min+"개"));});
+    low.sort(function(a,b){return a.qty-b.qty;}).forEach(function(it){lr.appendChild(alertRow(it,it.qty+U(it)+" / 최소 "+it.min+U(it)));});
     if(!out.length)or.appendChild(el("p","empty","소진된 물품이 없습니다."));
     out.forEach(function(it){or.appendChild(alertRow(it,it.outAt?it.outAt+" 소진":"소진"));});
   }
@@ -350,15 +366,15 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     function mi(k,v,num){var s=el("span",null,k+" ");var b=el("b",num?"num":null,v);s.appendChild(b);m.appendChild(s);}
     var ll=lastLog(it),amt=ll?Math.round((ll.q||0)*(ll.p||0)):0;
     mi("구매일",(ll&&ll.d)||it.date||"-",true);
-    mi("구매 수량",ll?ll.q+"개":"-",true);
+    mi("구매 수량",ll?ll.q+U(it):"-",true);
     mi("총금액",amt?group(amt)+"원":"-",true);
     c.appendChild(m);
-    if(it.note)c.appendChild(el("p","note",it.note));
+    var nt=[it.note,it.pack].filter(Boolean).join(" · ");if(nt)c.appendChild(el("p","note",nt));
     var f=el("div","foot"),sp=el("div","stepper");
-    var minus=el("button",null,"−");minus.type="button";minus.setAttribute("aria-label",it.name+" 0.5개 사용");minus.disabled=it.qty<=0;
-    minus.onclick=function(){setQty(it,it.qty-0.5);commit();if(it.qty===0)toast(it.name+" 소진됨");else if(status(it)==="low")toast(it.name+" 부족 ("+it.qty+"개 남음)");};
-    var q=el("span","q num",String(it.qty));q.appendChild(el("small",null,"개"));
-    var plus=el("button",null,"+");plus.type="button";plus.setAttribute("aria-label",it.name+" 0.5개 추가");
+    var minus=el("button",null,"−");minus.type="button";minus.setAttribute("aria-label",it.name+" 0.5"+U(it)+" 사용");minus.disabled=it.qty<=0;
+    minus.onclick=function(){setQty(it,it.qty-0.5);commit();if(it.qty===0)toast(it.name+" 소진됨");else if(status(it)==="low")toast(it.name+" 부족 ("+it.qty+U(it)+" 남음)");};
+    var q=el("span","q num",String(it.qty));q.appendChild(el("small",null,U(it)));
+    var plus=el("button",null,"+");plus.type="button";plus.setAttribute("aria-label",it.name+" 0.5"+U(it)+" 추가");
     plus.onclick=function(){setQty(it,it.qty+0.5);commit();};
     sp.appendChild(minus);sp.appendChild(q);sp.appendChild(plus);f.appendChild(sp);
     f.appendChild(el("span","sp"));
@@ -373,7 +389,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     $("cAll").textContent=c.all;$("cOk").textContent=c.ok;$("cLow").textContent=c.low;$("cOut").textContent=c.out;
     Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-f")===filter));});
     var qq=query.trim().toLowerCase();
-    var rows=items.filter(function(it){return(filter==="all"||status(it)===filter)&&(!qq||it.name.toLowerCase().indexOf(qq)>=0||(it.log||[]).some(function(l){return(l.n||"").toLowerCase().indexOf(qq)>=0;}));});
+    var rows=items.filter(function(it){return(filter==="all"||status(it)===filter)&&(!qq||it.name.toLowerCase().indexOf(qq)>=0||(it.log||[]).some(function(l){return(l.n||"").toLowerCase().indexOf(qq)>=0||(l.s||"").toLowerCase().indexOf(qq)>=0;}));});
     rows.sort(function(a,b){
       if(sortBy==="name")return a.name.localeCompare(b.name,"ko");
       if(sortBy==="date")return(b.date||"").localeCompare(a.date||"")||a.name.localeCompare(b.name,"ko");
@@ -422,6 +438,26 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     node.addEventListener("blur",function(){blurAt=Date.now();check();setTimeout(check,80);setTimeout(check,350);});
     guards.push(function(){last=node.value;prev="";emptiedAt=0;blurAt=0;});
   }
+  var formUnit="개";
+  function fu(){return formUnit||"개";}
+  function relabel(){
+    var u=fu(),it=editing;
+    $("fPriceLab").textContent=u+"당 가격 (원)";
+    $("fQtyLab").textContent=mode==="restock"?"구매 수량 (현재 "+it.qty+u+"에 더함)":(mode==="edit"?"최근 구매 수량":"구매 수량")+" ("+u+")";
+    $("fCurLab").textContent="현재 수량 ("+u+")";$("fMinLab").textContent="최소 보유 수량 ("+u+")";
+  }
+  function setUnit(u,custom){
+    formUnit=u;
+    Array.prototype.forEach.call($("fUnits").children,function(b){var v=b.getAttribute("data-u");b.setAttribute("aria-pressed",String(custom?v==="":v===u));});
+    $("fUnitCustom").hidden=!custom;
+    relabel();calc();
+  }
+  function recentStores(){
+    var seen={},out=[],all=[];
+    items.forEach(function(it){(it.log||[]).forEach(function(l){if(l.s)all.push(l);});});
+    all.sort(function(a,b){return(b.d||"").localeCompare(a.d||"");}).forEach(function(l){if(!seen[l.s]&&out.length<3){seen[l.s]=1;out.push(l.s);}});
+    return out;
+  }
   function lastLog(it){var lg=it&&it.log||[];return lg.length?lg[lg.length-1]:null;}
   function openForm(m,it){
     mode=m;editing=it||null;
@@ -431,11 +467,18 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     $("fName").value=it?it.name:"";
     $("fProdLab").textContent=isEdit?"최근 구매 상품명 (선택)":"구매 상품명 (선택)";
     $("fProd").value=isEdit&&last?(last.n||""):"";
+    $("fPack").value=it?(it.pack||""):"";
+    $("fStoreLab").textContent=isEdit?"최근 구매처 (선택)":"구매처 (선택)";
+    $("fStore").value=isEdit&&last?(last.s||""):"";
+    var st=recentStores(),sb=$("fStores");sb.textContent="";sb.hidden=!st.length;
+    if(st.length){sb.appendChild(el("span",null,"전에 쓴 구매처"));st.forEach(function(v){var b=el("button",null,v);b.type="button";b.onclick=function(){$("fStore").value=v;guards.forEach(function(g){g();});};sb.appendChild(b);});}
+    var iu=U(it),isCustom=UNITS.indexOf(iu)<0;$("fUnitCustom").value=isCustom?iu:"";
     $("fDate").value=isEdit?(it.date||""):today();
     $("fPrice").value=it&&it.price?group(it.price):"";
-    $("fQtyLab").textContent=m==="restock"?"구매 수량 (현재 "+it.qty+"개에 더함)":isEdit?"최근 구매 수량":"구매 수량";
     $("fQty").value=isEdit&&last?String(last.q):"";
-    $("fCurFld").hidden=!isEdit;$("fRow3").style.gridTemplateColumns=isEdit?"":"1fr";
+    var showCur=m!=="restock";
+    $("fCurFld").hidden=!showCur;$("fRow3").style.gridTemplateColumns=showCur?"":"1fr";
+    $("fCur").placeholder=m==="new"?"비우면 구매 수량":"0";
     $("fCur").value=isEdit?String(it.qty):"";
     $("fMin").value=it?String(it.min):"1";
     $("fNote").value=it?(it.note||""):"";
@@ -444,14 +487,15 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
       lg.hidden=false;lg.appendChild(el("b",null,"구매 이력"));
       it.log.slice(-8).reverse().forEach(function(x){
         var d=el("div"),l=el("span","num",x.d||"-");
-        if(x.n){l.appendChild(document.createTextNode(" "));l.appendChild(el("em",null,x.n));}
+        var who=[x.s,x.n].filter(Boolean).join(" · ");
+        if(who){l.appendChild(document.createTextNode(" "));l.appendChild(el("em",null,who));}
         d.appendChild(l);
-        var amt=Math.round((x.q||0)*(x.p||0));d.appendChild(el("strong","num",amt?group(amt)+"원":x.q+"개"));lg.appendChild(d);
-        if(amt)lg.appendChild(el("small","num",x.q+"개 × 개당 "+group(x.p)+"원"));
+        var amt=Math.round((x.q||0)*(x.p||0));d.appendChild(el("strong","num",amt?group(amt)+"원":x.q+U(it)));lg.appendChild(d);
+        if(amt)lg.appendChild(el("small","num",x.q+U(it)+" × "+U(it)+"당 "+group(x.p)+"원"));
       });
     }
     $("fTotalLab").textContent=m==="restock"?"이번 구매 총금액 (원)":isEdit?"최근 구매 총금액 (원)":"총금액 (원)";
-    $("fTotal").value="";lastMoney="price";calc();
+    $("fTotal").value="";lastMoney="price";setUnit(iu,isCustom);
     guards.forEach(function(g){g();});
     $("back").hidden=false;
     setTimeout(function(){(m==="restock"?$("fProd"):$("fName")).focus();},30);
@@ -460,13 +504,13 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
   function calc(src){
     var ps=decOrEmpty($("fPrice").value),qs=decOrEmpty($("fQty").value),ts=digits($("fTotal").value),q=parseFloat(qs)||0,msg="";
     if(src==="price"||src==="total")lastMoney=src;
-    var def=mode==="edit"?"구매 수량·개당 가격·총금액은 최근 구매 기록입니다. 현재 수량은 실제 재고이며 금액과 무관합니다.":"개당 가격을 모르면 총금액과 구매 수량을 넣으세요. 개당 가격이 자동으로 계산됩니다.";
+    var def=mode==="edit"?"구매 수량·"+fu()+"당 가격·총금액은 최근 구매 기록입니다. 현재 수량은 실제 재고이며 금액과 무관합니다.":mode==="new"?fu()+"당 가격을 모르면 총금액과 구매 수량을 넣으세요. 이미 일부 사용했다면 현재 수량에 남은 수량을 넣으세요.":fu()+"당 가격을 모르면 총금액과 구매 수량을 넣으세요. "+fu()+"당 가격이 자동으로 계산됩니다.";
     if((src==="total"&&ts==="")||(src==="price"&&ps==="")||(lastMoney==="total"&&ts==="")){$("fCalc").textContent=def;return;}
     if(lastMoney==="total"){
       if(q>0){
         var u=r2(Number(ts)/q);$("fPrice").value=u?group(u):"0";
-        msg=Math.round(u*q)===Number(ts)?"총금액 ÷ 구매 수량으로 개당 가격을 계산했습니다.":"개당 가격은 소수 둘째 자리까지 반올림했습니다 ("+group(u)+"원 × "+q+"개 = "+group(Math.round(u*q))+"원).";
-      }else msg="구매 수량을 입력하면 개당 가격이 계산됩니다.";
+        msg=Math.round(u*q)===Number(ts)?"총금액 ÷ 구매 수량으로 "+fu()+"당 가격을 계산했습니다.":fu()+"당 가격은 소수 둘째 자리까지 반올림했습니다 ("+group(u)+"원 × "+q+fu()+" = "+group(Math.round(u*q))+"원).";
+      }else msg="구매 수량을 입력하면 "+fu()+"당 가격이 계산됩니다.";
     }else{
       $("fTotal").value=ps!==""&&qs!==""?group(Math.round(parseFloat(ps)*q)):"";
       msg=def;
@@ -480,27 +524,30 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
     ev.preventDefault();
     var name=$("fName").value.trim().slice(0,40),prod=$("fProd").value.trim().slice(0,40),date=$("fDate").value,price=parseFloat(decOrEmpty($("fPrice").value))||0;
     var qs=decOrEmpty($("fQty").value),cs=decOrEmpty($("fCur").value),ms=decOrEmpty($("fMin").value),note=$("fNote").value.trim().slice(0,200);
+    var pack=$("fPack").value.trim().slice(0,30),store=$("fStore").value.trim().slice(0,20);
+    var unit=$("fUnitCustom").hidden?fu():($("fUnitCustom").value.trim().slice(0,6)||"개");
     if(!name)return fail("재고명을 입력하세요.",$("fName"));
     if(items.some(function(i){return i!==editing&&i.name===name;}))return fail("같은 이름의 재고가 이미 있습니다. 목록에서 수정하거나 재구매를 누르세요.",$("fName"));
     var qty=qs===""?0:Number(qs),min=ms===""?1:Number(ms);
     if(mode==="new"){
-      if(qs==="")return fail("구매 수량을 입력하세요. 없으면 0을 넣으세요.",$("fQty"));
-      var it={id:uid(),name:name,date:date,price:price,qty:0,min:min,note:note,outAt:"",log:[]};
-      setQty(it,qty);if(qty===0)it.outAt=today();
-      if(qty>0)it.log.push({d:date,q:qty,p:price,n:prod});
+      if(qs===""&&cs==="")return fail("구매 수량이나 현재 수량을 입력하세요. 없으면 0을 넣으세요.",$("fQty"));
+      var cur=cs===""?qty:Number(cs);
+      var it={id:uid(),name:name,unit:unit,pack:pack,date:date,price:price,qty:0,min:min,note:note,outAt:"",log:[]};
+      setQty(it,cur);if(cur===0)it.outAt=today();
+      if(qty>0)it.log.push({d:date,q:qty,p:price,n:prod,s:store});
       items.push(it);toast("등록했습니다");
     }else if(mode==="edit"){
       var last=lastLog(editing);
       if(cs==="")return fail("현재 수량을 입력하세요. 없으면 0을 넣으세요.",$("fCur"));
       if(last&&qty<=0)return fail("최근 구매 수량은 0보다 커야 합니다.",$("fQty"));
-      if(last){last.d=date;last.p=price;last.q=qty;last.n=prod;}
-      else if(qty>0)(editing.log=editing.log||[]).push({d:date,q:qty,p:price,n:prod});
-      editing.name=name;editing.date=date;editing.price=price;editing.min=min;editing.note=note;setQty(editing,Number(cs));toast("수정했습니다");
+      if(last){last.d=date;last.p=price;last.q=qty;last.n=prod;last.s=store;}
+      else if(qty>0)(editing.log=editing.log||[]).push({d:date,q:qty,p:price,n:prod,s:store});
+      editing.name=name;editing.unit=unit;editing.pack=pack;editing.date=date;editing.price=price;editing.min=min;editing.note=note;setQty(editing,Number(cs));toast("수정했습니다");
     }else{
       if(qty<=0)return fail("구매 수량을 입력하세요.",$("fQty"));
-      editing.name=name;editing.date=date;editing.price=price;editing.min=min;editing.note=note;
-      setQty(editing,editing.qty+qty);(editing.log=editing.log||[]).push({d:date,q:qty,p:price,n:prod});
-      toast(name+" "+qty+"개 추가");
+      editing.name=name;editing.unit=unit;editing.pack=pack;editing.date=date;editing.price=price;editing.min=min;editing.note=note;
+      setQty(editing,editing.qty+qty);(editing.log=editing.log||[]).push({d:date,q:qty,p:price,n:prod,s:store});
+      toast(name+" "+qty+unit+" 추가");
     }
     closeForm();commit();
   }
@@ -537,8 +584,8 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
       if(!x||typeof x!=="object")return;
       var name=String(x.name==null?"":x.name).trim().slice(0,40);
       if(!name||seen[name])return;seen[name]=1;
-      var it={id:uid(),name:name,date:dd(x.date),price:nn(x.price),qty:nn(x.qty),min:x.min==null?1:nn(x.min),note:String(x.note||"").slice(0,200),outAt:dd(x.outAt),log:[]};
-      if(Array.isArray(x.log))it.log=x.log.slice(-50).map(function(l){return{d:dd(l&&l.d),q:nn(l&&l.q),p:nn(l&&l.p),n:String(l&&l.n||"").slice(0,40)};});
+      var it={id:uid(),name:name,unit:String(x.unit||"개").slice(0,6),pack:String(x.pack||"").slice(0,30),date:dd(x.date),price:nn(x.price),qty:nn(x.qty),min:x.min==null?1:nn(x.min),note:String(x.note||"").slice(0,200),outAt:dd(x.outAt),log:[]};
+      if(Array.isArray(x.log))it.log=x.log.slice(-50).map(function(l){return{d:dd(l&&l.d),q:nn(l&&l.q),p:nn(l&&l.p),n:String(l&&l.n||"").slice(0,40),s:String(l&&l.s||"").slice(0,20)};});
       if(it.qty>0)it.outAt="";
       out.push(it);
     });
@@ -612,7 +659,10 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
   $("qClear").onclick=function(){query="";$("q").value="";this.hidden=true;renderList(counts());$("q").focus();};
   $("sort").value=sortBy;$("sort").onchange=function(){sortBy=this.value;save(K_SORT,sortBy);render();};
   $("addBtn").onclick=function(){openForm("new");};
-  guardText($("fName"));guardText($("fProd"));guardText($("fNote"));
+  guardText($("fName"));guardText($("fProd"));guardText($("fNote"));guardText($("fPack"));guardText($("fStore"));guardText($("fUnitCustom"));
+  UNITS.concat([""]).forEach(function(u){var b=el("button",null,u||"직접 입력");b.type="button";b.setAttribute("data-u",u);b.setAttribute("aria-pressed","false");
+    b.onclick=function(){if(u)setUnit(u,false);else{setUnit($("fUnitCustom").value.trim()||"개",true);$("fUnitCustom").focus();}};$("fUnits").appendChild(b);});
+  $("fUnitCustom").addEventListener("input",function(){if(!this.hidden){formUnit=this.value.trim().slice(0,6)||"개";relabel();calc();}});
   $("form").addEventListener("submit",submit);
   $("fClose").onclick=closeForm;$("fDel").onclick=del;
   $("back").addEventListener("mousedown",function(e){if(e.target===this)closeForm();});
